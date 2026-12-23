@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Naija Business Finder</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f6f6f6}
+header{background:#008751;color:#fff;padding:18px 15px;text-align:center}
+header h1{font-size:24px}
+.search-box{padding:12px;background:#fff;display:flex;gap:8px}
+.search-box input{flex:1;padding:12px;border:1px solid #ddd;border-radius:10px;font-size:15px}
+.search-box button{background:#008751;color:#fff;border:none;padding:12px 16px;border-radius:10px;font-weight:bold}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px}
+.cats button{white-space:nowrap;padding:8px 14px;border:1px solid #ddd;background:#fff;border-radius:20px}
+.cats button.active{background:#008751;color:#fff}
+#list{padding:0 12px 100px;display:grid;gap:12px}
+.card{background:#fff;border-radius:14px;padding:16px}
+.card h3{font-size:18px}
+.badge{display:inline-block;background:#e8f5ee;color:#008751;font-size:12px;padding:3px 10px;border-radius:20px;margin-bottom:8px;font-weight:bold}
+.card p{font-size:14px;color:#555}
+.call-btn{display:block;margin-top:12px;background:#25D366;color:#fff;text-align:center;padding:11px;border-radius:10px;text-decoration:none;font-weight:bold}
+.add-btn{position:fixed;bottom:20px;left:15px;right:15px;background:#008751;color:#fff;border:none;padding:16px;border-radius:14px;font-size:16px;font-weight:bold}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;align-items:flex-end}
+.modal.open{display:flex}
+.modal-box{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px}
+.modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:15px}
+.modal-box button{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:15px}
+.save{background:#008751;color:#fff} .close{background:#eee;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>🇳🇬 Naija Business Finder</h1><p>Find trusted businesses near you</p></header>
+<div class="search-box"><input id="search" placeholder="Search business..."><button onclick="loadBusinesses()">Search</button></div>
+<div class="cats"><button class="active" onclick="filterCat('All',this)">All</button><button onclick="filterCat('Food',this)">[STRIPPED 3 bytes] food</button><button onclick="filterCat('Fashion',this)">👗 Fashion</button><button onclick="filterCat('Beauty',this)">💄 Beauty</button><button onclick="filterCat('Tech',this)">💻 Tech</button><button onclick="filterCat('Test',this)">Test</button></div>
+<div id="list"><div>Loading...</div></div>
+<button class="add-btn" onclick="openModal()">+ Add Your Business - ₦2,000</button>
+<div class="modal" id="modal"><div class="modal-box"><h2>Add Your Business</h2><input id="f-name" placeholder="Business Name *"><select id="f-cat"><option>Food</option><option>Fashion</option><option>Beauty</option><option>Tech</option><option>Test</option><option>Other</option></select><input id="f-phone" placeholder="Phone / WhatsApp *"><input id="f-location" placeholder="Location *"><textarea id="f-desc" placeholder="What does your business do?"></textarea><button class="save" onclick="saveBusiness()">Save Business</button><button class="close" onclick="closeModal()">Cancel</button></div></div>
+<script>
+const SUPABASE_URL = "https://wzoiovyeodhtazdu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentCat = 'All';
+async function loadBusinesses(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const {data, error} = await supabaseClient.from('businesses').select('*').order('id',{ascending:false});
+  if(error){ document.getElementById('list').innerHTML = '<div>Error: '+error.message+'</div>'; return; }
+  let f = data || [];
+  if(currentCat !== 'All') f = f.filter(b => (b.category||'').toLowerCase() === currentCat.toLowerCase());
+  if(q) f = f.filter(b => ((b.name||'')+' '+(b.description||'')+' '+(b.location||'')).toLowerCase().includes(q));
+  if(f.length===0){ document.getElementById('list').innerHTML='<div>No business found. Be first to add!</div>'; return; }
+  document.getElementById('list').innerHTML = f.map(b=>`<div class="card"><span class="badge">${b.category||'Business'}</span><h3>${b.name||''}</h3><p>${b.description||''}</p><div>📍 ${b.location||''}<br>📞 ${b.Phone||b.phone||''}</div><a class="call-btn" href="https://wa.me/234${String(b.Phone||b.phone||'').replace(/\D/g,'').slice(-10)}" target="_blank">Chat on WhatsApp</a></div>`).join('');
+}
+function filterCat(c,btn){ currentCat=c; document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadBusinesses(); }
+function openModal(){ document.getElementById('modal').classList.add('open'); }
+function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+async function saveBusiness(){
+  const name=document.getElementById('f-name').value.trim();
+  const category=document.getElementById('f-cat').value;
+  const phone=document.getElementById('f-phone').value.trim();
+  const location=document.getElementById('f-location').value.trim();
+  const description=document.getElementById('f-desc').value.trim();
+  if(!name||!phone||!location){ alert('Fill Name, Phone and Location'); return; }
+  const {error} = await supabaseClient.from('businesses').insert([{name, category, description, Phone:phone, location}]);
+  if(error){ alert('Error: '+error.message); return; }
+  alert('Business saved!'); closeModal(); loadBusinesses();
+}
+document.getElementById('search').addEventListener('input', loadBusinesses);
+loadBusinesses();
+</script>
+</body>
+</html>
