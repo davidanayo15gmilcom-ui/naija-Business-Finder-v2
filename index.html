@@ -42,6 +42,7 @@ header h1{font-size:24px}
 const SUPABASE_URL = "https://wzoiovyeodhtagduxczc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const PAYSTACK_KEY ="pk_live_f5f37c4846b4f75dbec40a4d42ed1622f05cacbc";
 let currentCat = 'All';
 async function loadBusinesses(){
   const q = document.getElementById('search').value.toLowerCase();
@@ -66,6 +67,18 @@ async function saveBusiness(){
   const {error} = await supabaseClient.from('businesses').insert([{name, category, description, Phone:phone, location}]);
   if(error){ alert('Error: '+error.message); return; }
   alert('Business saved!'); closeModal(); loadBusinesses();
+}async  function saveBusiness(){
+const name=document.getElementById('f-name').value.trim();
+const category=document.getElementById('f-cat').value;
+const phone=document.getElementById('f-phone').value.trim();
+const location=document.getElementById('f-location').value.trim();
+const description=document.getElementById('f-desc').value.trim();
+if(!name||!phone||!location){alert('Fill Name, Phone and Location');return;}
+const email=prompt('Enter your email for payment receipt');
+if(!email)return;
+await new Promise((res,rej)=>{if(window.PaystackPop)return res();let s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:async function(r){const {error}=await supabaseClient.from('businesses').insert([{name,category,phone,location,description}]);if(error){alert('Payment done but Error: '+error.message);return;}alert('Payment successful! Business saved!');closeModal();loadBusinesses();},onClose:function(){alert('Payment cancelled');}});
+handler.openIframe();
 }
 document.getElementById('search').addEventListener('input', loadBusinesses);
 loadBusinesses();
