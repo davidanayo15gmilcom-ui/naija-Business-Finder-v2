@@ -44,6 +44,7 @@ const SUPABASE_URL = "https://wzoiovyeodhtagduxczc.supabase.co";
 const SUPABASE_KEY = "sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   const PAYSTACK_KEY ="pk_live_f5f37c4846b4f75dbec40a4d42ed1622f05cacbc";
+  window.onerror=function(m){alert('Error:'+m);};
 let currentCat = 'All';
 async function loadBusinesses(){
   const q = document.getElementById('search').value.toLowerCase();
