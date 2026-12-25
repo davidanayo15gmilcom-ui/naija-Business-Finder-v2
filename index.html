@@ -80,7 +80,7 @@ const email=prompt('Enter your email for payment receipt');
 if(!email)return;
 await new Promise((res,rej)=>{if(window.PaystackPop)return res();let s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
 let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:async function(r){const {error}=await supabaseClient.from('businesses').insert([{name,category,phone,location,description}]);if(error){alert('Payment done but Error: '+error.message);return;}alert('Payment successful! Business saved!');closeModal();loadBusinesses();},onClose:function(){alert('Payment cancelled');}});
-handler.openIframe();
+closeModal();handler.openIframe();
 }
 document.getElementById('search').addEventListener('input', loadBusinesses);
 loadBusinesses();
