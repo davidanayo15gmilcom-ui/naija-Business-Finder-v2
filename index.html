@@ -61,6 +61,7 @@ async function loadBusinesses(){
 }
 function filterCat(c,btn){ currentCat=c; document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadBusinesses(); }
 function openModal(){ document.getElementById('modal').classList.add('open'); }
+    </script><script>alert('mid')</script><script>
 function closeModal(){ document.getElementById('modal').classList.remove('open'); }
 async function saveBusiness(){
   const name=document.getElementById('f-name').value.trim();
