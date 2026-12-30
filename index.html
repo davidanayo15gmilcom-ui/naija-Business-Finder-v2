@@ -76,15 +76,16 @@ async function saveBusiness(){
 const name=document.getElementById('f-name').value.trim();
 const category=document.getElementById('f-cat').value;
 const phone=document.getElementById('f-phone').value.trim();
+  const whatsapp=phone;
 const location=document.getElementById('f-location').value.trim();
 const description=document.getElementById('f-desc').value.trim();
 if(!name||!phone||!location){alert('Fill Name, Phone and Location');return;}
-const email=prompt('Enter your email for payment receipt');
+const email=document.getElementById('email').value.trim();
 if(!email)return;
   //alert('reach');closeModal();
 await new Promise((res,rej)=>{if(window.PaystackPop)return res();let s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
   //alert('loaded');
-try{let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:function(r){const {error}=supabaseClient.from('businesses').insert([{name,category,phone,location,description}]);if(error){alert('Payment done but Error: '+error.message);return;}alert('Payment successful! Business saved!');closeModal();loadBusinesses();},onClose:function(){alert('Payment cancelled');}});
+try{let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:function(r){const {error}=supabaseClient.from('businesses').insert([{name,category,phone:phone,whatsapp:whatsapp,email:email,location,description}]);if(error){alert('Payment done but Error: '+error.message);return;}alert('Payment successful! Business saved!');closeModal();loadBusinesses();},onClose:function(){alert('Payment cancelled');}});
   //alert('setup');
 closeModal();handler.openIframe();;}catch(e){alert('ERR:'+e.message)}
 }
