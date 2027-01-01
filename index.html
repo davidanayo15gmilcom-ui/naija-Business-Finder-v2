@@ -103,9 +103,9 @@ const location=document.getElementById('f-location').value.trim();
 const description=document.getElementById('f-desc').value.trim();
 const email=document.getElementById('email').value.trim();
 if(!name||!phone||!location||!email){alert('Fill Name, Phone, Location and Email');return}
-  alert(typeof PaystackPop+' '+typeof PAYSTACK_KEY);
-let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:50000,currency:'NGN',callback:async function(response){const {error}=await supabaseClient.from('businesses').insert({name,category,phone,whatsapp:phone,location,description});if(error){alert('Error: '+error.message);return}alert('Business saved!');closeModal();loadBusinesses()},onClose:function(){alert('Payment cancelled')}});
-handler.openIframe();
+  try{closeModal();
+let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:async function(response){const {error}=await supabaseClient.from('businesses').insert({name,category,phone,whatsapp:phone,location,description});if(error){alert('Error: '+error.message);return}alert('Business saved!');closeModal();loadBusinesses()},onClose:function(){alert('Payment cancelled')}});
+handler.openIframe();}catch(e){alert(e.message)}
 }
 </script>
 </html>
