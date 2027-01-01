@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Naija Business Finder</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#f6f6f6}
@@ -28,85 +29,85 @@ header h1{font-size:24px}
 .modal-box{background:#fff;width:100%;border-radius:20px 20px 0 0;padding:20px}
 .modal-box input,.modal-box select,.modal-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;font-size:15px}
 .modal-box button{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:15px}
-.save{background:#008751;color:#fff} .close{background:#eee;margin-top:8px}
+.save{background:#008751;color:#fff}
+.close{background:#eee;margin-top:8px}
 </style>
-  <script src="https://js.paystack.co/v1/inline.js"></script>
 </head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <body>
 <header><h1>🇳🇬 Naija Business Finder</h1><p>Find trusted businesses near you</p></header>
 <div class="search-box"><input id="search" placeholder="Search business..."><button onclick="loadBusinesses()">Search</button></div>
-<div class="cats"><button class="active" onclick="filterCat('All',this)">All</button><button onclick="filterCat('Food',this)">[STRIPPED 3 bytes] food</button><button onclick="filterCat('Fashion',this)">👗 Fashion</button><button onclick="filterCat('Beauty',this)">💄 Beauty</button><button onclick="filterCat('Tech',this)">💻 Tech</button><button onclick="filterCat('Test',this)">Test</button></div>
+<div class="cats">
+<button class="active" onclick="filterCat('All',this)">All</button>
+<button onclick="filterCat('Food',this)">🍲 Food</button>
+<button onclick="filterCat('Fashion',this)">👗 Fashion</button>
+<button onclick="filterCat('Beauty',this)">💄 Beauty</button>
+<button onclick="filterCat('Tech',this)">💻 Tech</button>
+<button onclick="filterCat('Test',this)">Test</button>
+</div>
 <div id="list"><div>Loading...</div></div>
 <button class="add-btn" onclick="openModal()">+ Add Your Business - ₦2,000</button>
-<div class="modal" id="modal"><div class="modal-box"><h2>Add Your Business</h2><input id="f-name" placeholder="Business Name *"><select id="f-cat"><option>Food</option><option>Fashion</option><option>Beauty</option><option>Tech</option><option>Test</option><option>Other</option></select><input id="f-phone" placeholder="Phone / WhatsApp *"><input id="f-location" placeholder="Location *"><textarea id="f-desc" placeholder="What does your business do?"></textarea><input id="email" placeholder="Email for receipt"><button class="save" onclick="saveBusiness()">Pay ₦2,000 to List</button><button class="close" onclick="closeModal()">Cancel</button></div></div>
+<div class="modal" id="modal"><div class="modal-box">
+<h2>Add Your Business</h2>
+<input id="f-name" placeholder="Business Name *">
+<select id="f-cat"><option>Food</option><option>Fashion</option><option>Beauty</option><option>Tech</option><option>Test</option><option>Other</option></select>
+<input id="f-phone" placeholder="Phone / WhatsApp *">
+<input id="f-location" placeholder="Location *">
+<textarea id="f-desc" placeholder="What does your business do?"></textarea>
+<input id="email" placeholder="Email for receipt *">
+<button class="save" onclick="saveBusiness()">Pay ₦2,000 to List</button>
+<button class="close" onclick="closeModal()">Cancel</button>
+</div></div>
 <script>
- window.onerror=function(m){alert('ERR '+m)};
-const SUPABASE_URL = "https://wzoiovyeodhtagduxczc.supabase.co";
-  //alert('test');
-const SUPABASE_KEY = "sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  const PAYSTACK_KEY ="pk_live_f5f37c4846b4f75dbec40a4d42ed1622f05cacbc";
-  //window.onerror=function(m){alert('Error:'+m);};
-let currentCat = 'All';
+window.onerror=function(m,s,l){alert('ERR '+m+' line '+l)};
+const SUPABASE_URL="https://wzoiovyeodhtagduxczc.supabase.co";
+const SUPABASE_KEY="sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT";
+const supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const PAYSTACK_KEY="pk_live_f5f37c4846b4f75dbec40a4d42ed1622f05cacbc";
+let currentCat='All';
 async function loadBusinesses(){
-  const q = document.getElementById('search').value.toLowerCase();
-  const {data, error} = await supabaseClient.from('businesses').select('*').order('id',{ascending:false});
-  if(error){ document.getElementById('list').innerHTML = '<div>Error: '+error.message+'</div>'; return; }
-  let f = data || [];
-  if(currentCat !== 'All') f = f.filter(b => (b.category||'').toLowerCase() === currentCat.toLowerCase());
-  if(q) f = f.filter(b => ((b.name||'')+' '+(b.description||'')+' '+(b.location||'')).toLowerCase().includes(q));
-  if(f.length===0){ document.getElementById('list').innerHTML='<div>No business found. Be first to add!</div>'; return; }
-  document.getElementById('list').innerHTML = f.map(b=>`<div class="card"><span class="badge">${b.category||'Business'}</span><h3>${b.name||''}</h3><p>${b.description||''}</p><div>📍 ${b.location||''}<br>📞 ${b.Phone||b.phone||''}</div><a class="call-btn" href="https://wa.me/234${String(b.Phone||b.phone||'').replace(/\D/g,'').slice(-10)}" target="_blank">Chat on WhatsApp</a></div>`).join('');
+const q=document.getElementById('search').value.toLowerCase();
+const {data,error}=await supabaseClient.from('businesses').select('*').order('id',{ascending:false});
+if(error){document.getElementById('list').innerHTML='<div>Error: '+error.message+'</div>';return;}
+let f=data||[];
+if(currentCat!=='All')f=f.filter(b=>(b.category||'').toLowerCase()===currentCat.toLowerCase());
+if(q)f=f.filter(b=>((b.name||'')+' '+(b.description||'')+' '+(b.location||'')).toLowerCase().includes(q));
+if(f.length===0){document.getElementById('list').innerHTML='<div>No business found. Be first to add!</div>';return;}
+document.getElementById('list').innerHTML=f.map(b=>`<div class="card"><span class="badge">${b.category||'Business'}</span><h3>${b.name||''}</h3><p>${b.description||''}</p><div>📍 ${b.location||''}<br>📞 ${b.Phone||b.phone||''}</div><a class="call-btn" href="https://wa.me/234${String(b.Phone||b.phone||'').replace(/\D/g,'').slice(-10)}" target="_blank">Chat on WhatsApp</a></div>`).join('');
 }
-function filterCat(c,btn){ currentCat=c; document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); loadBusinesses(); }
-function openModal(){ document.getElementById('modal').classList.add('open'); }
-    </script><Script>//alert('mid')</script><script>
-function closeModal(){ document.getElementById('modal').classList.remove('open'); }
+function filterCat(c,btn){currentCat=c;document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadBusinesses();}
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
 async function saveBusiness(){
-  const name=document.getElementById('f-name').value.trim();
-  const category=document.getElementById('f-cat').value;
-  const phone=document.getElementById('f-phone').value.trim();
-  const location=document.getElementById('f-location').value.trim();
-  const description=document.getElementById('f-desc').value.trim();
-  if(!name||!phone||!location){ alert('Fill Name, Phone and Location'); return; }
-  const {error} = await supabaseClient.from('businesses').insert([{name, category, description, Phone:phone, location}]);
-  if(error){ alert('Error: '+error.message); return; }
-  alert('Business saved!'); closeModal(); loadBusinesses();
-}async  function saveBusiness(){alert('clicked');
 const name=document.getElementById('f-name').value.trim();
 const category=document.getElementById('f-cat').value;
 const phone=document.getElementById('f-phone').value.trim();
-  const whatsapp=phone;
 const location=document.getElementById('f-location').value.trim();
 const description=document.getElementById('f-desc').value.trim();
-if(!name||!phone||!location){alert('Fill Name, Phone and Location');return;}
 const email=document.getElementById('email').value.trim();
-if(!email)return;
-  //alert('reach');closeModal();
-await new Promise((res,rej)=>{if(window.PaystackPop)return res();let s=document.createElement('script');s.src='https://js.paystack.co/v1/inline.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
-  //alert('loaded');
-try{let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:function(r){(async function(){const {error}=await supabaseClient.from('businesses').insert([{name,category,phone:phone,location,description}]);if(error){alert('Payment done but Error: '+error.message);return;}alert('Payment successful! Business saved!');closeModal();loadBusinesses();}})();},onClose:function(){alert('Payment cancelled');}});
-  //alert('setup');
-closeModal();handler.openIframe();;}catch(e){alert('ERR:'+e.message)}
+if(!name||!phone||!location||!email){alert('Fill Name, Phone, Location and Email');return;}
+try{
+let handler=PaystackPop.setup({
+key:PAYSTACK_KEY,
+email:email,
+amount:200000,
+currency:'NGN',
+callback:function(r){
+(async function(){
+const {error}=await supabaseClient.from('businesses').insert([{name:name,category:category,description:description,Phone:phone,location:location}]);
+if(error){alert('Payment done but Error: '+error.message);return;}
+alert('Payment successful! Business saved!');
+closeModal();
+loadBusinesses();
+})();
+},
+onClose:function(){alert('Payment cancelled');}
+});
+closeModal();
+handler.openIframe();
+}catch(e){alert('ERR: '+e.message);}
 }
-document.getElementById('search').addEventListener('input', loadBusinesses);
+document.getElementById('search').addEventListener('input',loadBusinesses);
 loadBusinesses();
 </script>
-</body><script src="https://js.paystack.co/v1/inline.js"></script>
-<script>
-function closeModal(){document.getElementById('modal').classList.add('hidden')}
-async function saveBusiness(){
-alert('clicked');const name=document.getElementById('f-name').value.trim();
-const category=document.getElementById('f-cat').value;
-const phone=document.getElementById('f-phone').value.trim();
-const location=document.getElementById('f-location').value.trim();
-const description=document.getElementById('f-desc').value.trim();
-const email=document.getElementById('email').value.trim();
-if(!name||!phone||!location||!email){alert('Fill Name, Phone, Location and Email');return}
-  try{closeModal();
-let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:function(response){(async function(){const {error}=await supabaseClient.from('businesses').insert({name,category,phone,whatsapp:phone,location,description});if(error){alert('Error: '+error.message);return}alert('Business saved!');closeModal();loadBusinesses()}})();},onClose:function(){alert('Payment cancelled')}});
-handler.openIframe();}catch(e){alert(e.message)}
-}
-</script>
+</body>
 </html>
