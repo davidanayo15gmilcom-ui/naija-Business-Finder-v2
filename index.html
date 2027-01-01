@@ -72,7 +72,7 @@ async function saveBusiness(){
   const {error} = await supabaseClient.from('businesses').insert([{name, category, description, Phone:phone, location}]);
   if(error){ alert('Error: '+error.message); return; }
   alert('Business saved!'); closeModal(); loadBusinesses();
-}async  function saveBusiness(){
+}async  function saveBusiness(){alert('clicked');
 const name=document.getElementById('f-name').value.trim();
 const category=document.getElementById('f-cat').value;
 const phone=document.getElementById('f-phone').value.trim();
