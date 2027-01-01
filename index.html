@@ -104,7 +104,7 @@ const description=document.getElementById('f-desc').value.trim();
 const email=document.getElementById('email').value.trim();
 if(!name||!phone||!location||!email){alert('Fill Name, Phone, Location and Email');return}
   try{closeModal();
-let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:async function(response){const {error}=await supabaseClient.from('businesses').insert({name,category,phone,whatsapp:phone,location,description});if(error){alert('Error: '+error.message);return}alert('Business saved!');closeModal();loadBusinesses()},onClose:function(){alert('Payment cancelled')}});
+let handler=PaystackPop.setup({key:PAYSTACK_KEY,email:email,amount:200000,currency:'NGN',callback:function(response){(async function(){const {error}=await supabaseClient.from('businesses').insert({name,category,phone,whatsapp:phone,location,description});if(error){alert('Error: '+error.message);return}alert('Business saved!');closeModal();loadBusinesses()}})();},onClose:function(){alert('Payment cancelled')}});
 handler.openIframe();}catch(e){alert(e.message)}
 }
 </script>
