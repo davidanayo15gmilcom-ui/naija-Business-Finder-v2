@@ -18,7 +18,7 @@
 <input id="f-phone" placeholder="Phone / WhatsApp *"><input id="f-location" placeholder="Location *">
 <textarea id="f-desc" placeholder="What does your business do?"></textarea>
 <label>Business Picture</label><input type="file" id="f-image" accept="image/*">
-<label>Business Video (short video)</label><input type="file" id="f-video" accept="video/*">
+<label>Business Video (short video, under 15MB)</label><input type="file" id="f-video" accept="video/*">
 <input id="email" placeholder="Email for receipt *">
 <button class="save" onclick="saveBusiness()">Pay ₦2,000 to List for 1 Month</button>
 <button class="close" onclick="closeModal('modal')">Cancel</button></div></div>
@@ -30,7 +30,7 @@
 const supabaseClient=supabase.createClient("https://wzoiovyeodhtagduxczc.supabase.co","sb_publishable_cPFVCqNBasx3SbIZ90bicQ_OqFPQyiT");
 const PAYSTACK_KEY="pk_live_f5f37c4846b4f75dbec40a4d42ed1622f05cacbc";let currentCat='All';
 const val=id=>document.getElementById(id).value.trim();
-function status(t){const s=document.getElementById('status');s.textContent=t;s.style.display='block';if(t)setTimeout(()=>s.style.display='none',6000)}
+function status(t,keep){const s=document.getElementById('status');s.textContent=t;s.style.display='block';if(!keep)setTimeout(()=>s.style.display='none',6000)}
 async function loadBusinesses(){
 const q=val('search').toLowerCase();
 const {data,error}=await supabaseClient.from('businesses').select('*').gt('expires_at',new Date().toISOString()).order('id',{ascending:false});
@@ -43,23 +43,24 @@ document.getElementById('list').innerHTML=f.length?f.map(b=>`<div class="card">$
 function filterCat(c,btn){currentCat=c;document.querySelectorAll('.cats button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadBusinesses()}
 function openModal(id){document.getElementById(id).classList.add('open')}
 function closeModal(id){document.getElementById(id).classList.remove('open')}
-async function uploadFile(file){if(!file||file.size>15*1024*1024)return null;try{const path=Date.now()+'-'+file.name.replace(/[^a-zA-Z0-9.]/g,'_');const{error}=await supabaseClient.storage.from('business-images').upload(path,file);if(error)return null;return supabaseClient.storage.from('business-images').getPublicUrl(path).data.publicUrl}catch(e){return null}}
+async function compressImage(file){try{const bmp=await createImageBitmap(file);const scale=Math.min(1,1200/bmp.width);const c=document.createElement('canvas');c.width=bmp.width*scale;c.height=bmp.height*scale;c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.8))}catch(e){return file}}
+async function uploadFile(file,isImage){if(!file)return null;let f=file,ext='mp4';if(isImage){f=await compressImage(file);ext='jpg'}const path=Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const{error}=await supabaseClient.storage.from('business-images').upload(path,f);if(error){status('Upload error: '+error.message);return null}return supabaseClient.storage.from('business-images').getPublicUrl(path).data.publicUrl}
 function pay(email,cb){PaystackPop.setup({key:PAYSTACK_KEY,email,amount:200000,currency:'NGN',callback:()=>cb(),onClose:()=>status('Payment cancelled')}).openIframe()}
 async function saveBusiness(){
 const name=val('f-name'),category=val('f-cat'),phone=val('f-phone'),location=val('f-location'),description=val('f-desc'),email=val('email');
 const img=document.getElementById('f-image').files[0],vid=document.getElementById('f-video').files[0];
 if(!name||!phone||!location||!email)return alert('Fill Name, Phone, Location and Email');
+if(vid&&vid.size>15*1024*1024)return alert('Video too big! Choose short video under 15MB, or remove video. You never pay yet.');
 closeModal('modal');
 pay(email,async()=>{
-status('Payment done! Dey save your business...');
+status('Payment done! NO CLOSE PAGE. Dey save...',true);
 const expires_at=new Date(Date.now()+30*24*60*60*1000).toISOString();
 const {data,error}=await supabaseClient.from('businesses').insert([{name,category,description,Phone:phone,location,image_url:null,video_url:null,expires_at}]).select().single();
 if(error)return status('Error: '+error.message);
-status('Success! Business don save. Dey upload picture/video...');
-loadBusinesses();
-const image_url=await uploadFile(img),video_url=await uploadFile(vid);
-if(image_url||video_url){await supabaseClient.from('businesses').update({image_url,video_url}).eq('id',data.id);loadBusinesses()}
+if(img){status('NO CLOSE PAGE. Dey upload picture...',true);const image_url=await uploadFile(img,true);if(image_url)await supabaseClient.from('businesses').update({image_url}).eq('id',data.id)}
+if(vid){status('NO CLOSE PAGE. Dey upload video, fit take time...',true);const video_url=await uploadFile(vid,false);if(video_url)await supabaseClient.from('businesses').update({video_url}).eq('id',data.id)}
 status('Done! Your business dey show now for 1 month.');
+loadBusinesses();
 });
 }
 async function renewBusiness(){
