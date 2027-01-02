@@ -90,3 +90,35 @@ document.getElementById('lightbox').style.display='flex';
 }
 });
 </script>
+<script>
+async function saveBusiness(){
+const name=val('f-name'),category=val('f-cat'),phone=val('f-phone'),location=val('f-location'),description=val('f-desc'),email=val('email').toLowerCase();
+const img=document.getElementById('f-image').files[0],vid=document.getElementById('f-video').files[0];
+if(!name||!phone||!location||!email)return alert('Fill Name, Phone, Location and Email');
+if(vid&&vid.size>15*1024*1024)return alert('Video too big! Choose short video under 15MB, or remove video. You never pay yet.');
+closeModal('modal');
+pay(email,async()=>{
+status('Payment done! NO CLOSE PAGE. Dey save...',true);
+const expires_at=new Date(Date.now()+30*24*60*60*1000).toISOString();
+const {data,error}=await supabaseClient.from('businesses').insert([{name,category,description,Phone:phone,location,email,image_url:null,video_url:null,expires_at}]).select().single();
+if(error)return status('Error: '+error.message);
+if(img){status('NO CLOSE PAGE. Dey upload picture...',true);const image_url=await uploadFile(img,true);if(image_url)await supabaseClient.from('businesses').update({image_url}).eq('id',data.id)}
+if(vid){status('NO CLOSE PAGE. Dey upload video, fit take time...',true);const video_url=await uploadFile(vid,false);if(video_url)await supabaseClient.from('businesses').update({video_url}).eq('id',data.id)}
+status('Done! Your business dey show now for 1 month.');loadBusinesses();});
+}
+async function renewBusiness(){
+const phone=val('r-phone'),email=val('r-email').toLowerCase();if(!phone||!email)return alert('Fill Phone and Email');
+const last10=phone.replace(/\D/g,'').slice(-10);
+const {data,error}=await supabaseClient.from('businesses').select('*').order('id',{ascending:false});
+if(error)return alert(error.message);
+const b=(data||[]).find(x=>String(x.Phone||x.phone||'').replace(/\D/g,'').slice(-10)===last10);
+if(!b)return alert('No business with that phone. Add business first.');
+if(!b.email)return alert('This old business no get email for record. Contact admin.');
+if(b.email.toLowerCase()!==email)return alert('Wrong email. Use the same email wey you use add this business.');
+closeModal('renewModal');
+pay(email,async()=>{const base=Math.max(Date.now(),new Date(b.expires_at||0).getTime());
+const expires_at=new Date(base+30*24*60*60*1000).toISOString();
+const {error}=await supabaseClient.from('businesses').update({expires_at}).eq('id',b.id);
+if(error)return status('Error: '+error.message);status('Renewed! '+b.name+' go show again.');loadBusinesses()});
+}
+ </script>                                                                   </script>
