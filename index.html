@@ -78,3 +78,15 @@ if(error)return status('Error: '+error.message);status('Renewed! '+b.name+' go s
 }
 document.getElementById('search').addEventListener('input',loadBusinesses);loadBusinesses();
 </script></body></html>
+<div id="lightbox" onclick="this.style.display='none'" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:9999;align-items:center;justify-content:center">
+<span style="position:absolute;top:15px;right:20px;color:#fff;font-size:32px">✕</span>
+<img id="lightboxImg" style="max-width:95%;max-height:90%;border-radius:10px">
+</div>
+<script>
+document.addEventListener('click',function(e){
+if(e.target.tagName==='IMG' && e.target.id!=='lightboxImg'){
+document.getElementById('lightboxImg').src=e.target.src;
+document.getElementById('lightbox').style.display='flex';
+}
+});
+</script>
